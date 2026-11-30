@@ -397,3 +397,18 @@ only run in new component instances from a new class loader, with uniquely renam
 Java-loaded library (a second SDL), i.e. a restart of everything but the process. Apps that can run
 new native code under the previous Java code (Godnotic's engine, checked by its own `java_abi`)
 swap that part themselves and leave the Java part to the next start.
+
+## D37. Channel credential at runtime; Host API level 5 `UpdateClient.setAuthToken` (2026-11-30)
+
+Apps that keep their channel in a private repository (Education Perfected Reloaded reads a private
+GitHub branch through raw.githubusercontent.com, as its Flatpak remote already does) need every
+request to carry a token. The token is per user and changes, so it can't live in the frozen config.
+
+- `UpdateClient.setAuthToken(token)` / `hasAuthToken()` (level 5). The value never comes back out.
+- Stored in `<root>/auth_token` (no-backup files dir), written with the same atomic write as the
+  update-mode override.
+- Sent as `Authorization: Bearer <token>` only when the request is HTTPS and its host equals the
+  host of `manifest_url`. Download URLs on any other host never see it, and Android's
+  HttpURLConnection drops `Authorization` on cross-host redirects.
+- No config key: the manifest host is the only allowed host. Add `auth_hosts` only when a real
+  channel needs a second host.

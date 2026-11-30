@@ -655,3 +655,12 @@ suite was interrupted because it starts a release build requiring the unavailabl
 No Android device or native-signal integration test ran. Replacing the host's signal handler without
 chaining remains undetectable in payload mode, and pre-existing committed state has no health
 provenance. Existing installed host APKs require an APK update for these host changes.
+
+### 2026-11-30 — channel credential (Host API level 5)
+
+Added `UpdateClient.setAuthToken` / `hasAuthToken` (D37) for channels on private hosting, and raised
+`HostApiImpl.LEVEL` to 5. `Http` adds the bearer header only for HTTPS requests to the manifest host.
+
+Validation: `:host:testDebugUnitTest` (new `AuthTest`: manifest host gets the header, other hosts,
+look-alike hosts and plain HTTP don't, no token means no header) passed with the existing suites.
+End-to-end use against a private channel is exercised by Education Perfected Reloaded's emulator test.

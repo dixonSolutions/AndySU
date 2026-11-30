@@ -217,6 +217,12 @@ An app may override `apply` per install at runtime (`UpdateClient.setApplyPolicy
 is stored in `<root>/apply_policy`. Every policy goes through the same TRIAL, commit and rollback
 path.
 
+A channel on private hosting (for example a private GitHub branch read through
+`raw.githubusercontent.com`) needs a credential. The app saves it at runtime with
+`UpdateClient.setAuthToken` (Host API level 5); it is stored in `<root>/auth_token` and sent as
+`Authorization: Bearer <token>` only over HTTPS and only to the host of `manifest_url`. Nothing
+about it is in the frozen config, so a token can be added, replaced or removed per install.
+
 ## 11. Live native swaps in transparent mode (Host API level 2, informative)
 
 A staged release is `native_live` (reported beside `hot_only`, in the check outcome and on the

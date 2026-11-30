@@ -66,4 +66,18 @@ public interface UpdateClient {
 
     /** The effective mode: "auto", "download_only", "check_only", or "off". Host API level 3. */
     String mode();
+
+    /**
+     * Save the credential for a release channel on private hosting, such as a private GitHub
+     * branch read through raw.githubusercontent.com. The host sends it as
+     * {@code Authorization: Bearer <token>}, only over HTTPS and only to the host of
+     * {@code manifest_url}. It is kept in the app's private no-backup storage and survives
+     * updates. {@code null} or an empty string removes it.
+     *
+     * <p>Host API level 5. Check {@link HostApi#apiLevel()} before calling it.</p>
+     */
+    void setAuthToken(String token);
+
+    /** Whether a channel credential is saved (never returns the value). Host API level 5. */
+    boolean hasAuthToken();
 }

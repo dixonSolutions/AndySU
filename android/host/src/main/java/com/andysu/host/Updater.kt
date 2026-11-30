@@ -36,6 +36,8 @@ class Updater(private val ctx: Context, private val cfg: Config, private val roo
     override fun applyPolicy(): String = AndySU.applyPolicy()
     override fun setMode(mode: String?) = AndySU.setMode(mode)
     override fun mode(): String = AndySU.effectiveMode()
+    override fun setAuthToken(token: String?) = Auth.set(root, token)
+    override fun hasAuthToken(): Boolean = Auth.get(root) != null
     override fun applyNow() = main.post {
         if (status.optString("state") == "shell_update") exec.execute { ShellUpdate.install(ctx, status) }
         else {
@@ -241,6 +243,7 @@ internal object Http {
         readTimeout = 30_000
         instanceFollowRedirects = true
         setRequestProperty("User-Agent", "AndySU/${Core.versionString()}")
+        Auth.headerFor(url)?.let { setRequestProperty("Authorization", it) }
     }
 
     fun get(url: String, etag: String?): Res {

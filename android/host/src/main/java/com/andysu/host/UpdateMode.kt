@@ -16,7 +16,7 @@ internal object UpdateMode {
      * leaves no file, so [effective] falls back to the configured mode instead of reading a torn
      * value.
      */
-    private fun write(root: File, name: String, value: String) {
+    internal fun write(root: File, name: String, value: String) {
         val dest = file(root, name)
         val tmp = file(root, "$name.tmp")
         FileOutputStream(tmp).use { out ->
