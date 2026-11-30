@@ -4,28 +4,28 @@
 class Andysu < Formula
   desc "Complete, permission-free self-updates for apps outside the stores"
   homepage "https://github.com/dixonSolutions/AndySU"
-  version "0.1.149"
+  version "0.1.151"
   license "Apache-2.0"
 
   on_macos do
     on_arm do
-      url "https://github.com/dixonSolutions/AndySU/releases/download/v0.1.149/andysu-aarch64-apple-darwin"
-      sha256 "922065334a82512156befcf827fd5d7b3f3ea0b8ce6f19f655edd4ef0421d77c"
+      url "https://github.com/dixonSolutions/AndySU/releases/download/v0.1.151/andysu-aarch64-apple-darwin"
+      sha256 "5f1324f25ee4512dc8d19b632fd018b758401e5cb6b73d3ffc2c39921fd03d99"
     end
     on_intel do
-      url "https://github.com/dixonSolutions/AndySU/releases/download/v0.1.149/andysu-x86_64-apple-darwin"
-      sha256 "3a3090d0c3d0fa9a881fc4be3068462e7a9956b910c34154fee51024a18709db"
+      url "https://github.com/dixonSolutions/AndySU/releases/download/v0.1.151/andysu-x86_64-apple-darwin"
+      sha256 "869ab1e6c5fc69538b040bfa7d747554ce9cddcd19de54665065b227cf89dd56"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/dixonSolutions/AndySU/releases/download/v0.1.149/andysu-aarch64-unknown-linux-musl"
-      sha256 "fad30892df860cdb68646786e6d0d354252f31ccef5bc294d6e9a394adf47c6a"
+      url "https://github.com/dixonSolutions/AndySU/releases/download/v0.1.151/andysu-aarch64-unknown-linux-musl"
+      sha256 "b555db308594928c5002319ad5ce4afaf873dd1b3ad6aed531ec37ad554c4621"
     end
     on_intel do
-      url "https://github.com/dixonSolutions/AndySU/releases/download/v0.1.149/andysu-x86_64-unknown-linux-musl"
-      sha256 "fb10ee5c56a430a1ddff4ca097ce0b301414f31ee49a6b582055898cbd542dad"
+      url "https://github.com/dixonSolutions/AndySU/releases/download/v0.1.151/andysu-x86_64-unknown-linux-musl"
+      sha256 "444dffb478086d281559851c349ceda5b13c6bbe61bad10965fdd5c8e971465e"
     end
   end
 
