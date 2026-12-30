@@ -7,6 +7,10 @@ GitHub repo `dixonSolutions/AndySU`: created on 2026-11-03 with the owner's auth
 publishing section below for what CI and the first release showed). Before that, everything was
 local.
 
+## Android transfer recovery (2026-12-30)
+
+Local only. All three HttpTest cases passed on the JVM with the cached Android SDK. They exercise five cuts, reopening a partial file, rejected ranges, an ignored Range request and bounded retries. A live update on an unstable network still needs a device check.
+
 ## Summary (2026-11-03)
 
 | Step | State |
