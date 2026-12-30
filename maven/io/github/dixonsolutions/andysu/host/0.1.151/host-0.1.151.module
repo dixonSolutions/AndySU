@@ -1,0 +1,117 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.dixonsolutions.andysu",
+    "module": "host",
+    "version": "0.1.151",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.dixonsolutions.andysu",
+          "module": "api",
+          "version": {
+            "requires": "0.1.151"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "host-0.1.151.aar",
+          "url": "host-0.1.151.aar",
+          "size": 2750382,
+          "sha512": "25981b1f448913b95663c4c9c188b686fa5f71e61748801855523afdbe0803754782bec6e8b8f4cff42ef9cbf129296a3a9b321b2e83b9b342b75ec2285b271c",
+          "sha256": "83cb7dcfe90a070300729fb15820a408d2abce579a8d7bcdb847c7fcfa0a0fd1",
+          "sha1": "f3e69ce5765438eaf821c342a95cdf839fd6d5c2",
+          "md5": "f8a2e877e572072447e836d9f2e6a89e"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.android.tools.build",
+          "module": "apksig",
+          "version": {
+            "requires": "9.5.0"
+          }
+        },
+        {
+          "group": "io.github.dixonsolutions.andysu",
+          "module": "api",
+          "version": {
+            "requires": "0.1.151"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "host-0.1.151.aar",
+          "url": "host-0.1.151.aar",
+          "size": 2750382,
+          "sha512": "25981b1f448913b95663c4c9c188b686fa5f71e61748801855523afdbe0803754782bec6e8b8f4cff42ef9cbf129296a3a9b321b2e83b9b342b75ec2285b271c",
+          "sha256": "83cb7dcfe90a070300729fb15820a408d2abce579a8d7bcdb847c7fcfa0a0fd1",
+          "sha1": "f3e69ce5765438eaf821c342a95cdf839fd6d5c2",
+          "md5": "f8a2e877e572072447e836d9f2e6a89e"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "host-0.1.151-sources.jar",
+          "url": "host-0.1.151-sources.jar",
+          "size": 38381,
+          "sha512": "18a849344076bd5fc67f4556e813883a3e19e17e646265f8e3cdae152d6078bf79c4841536ae7a4719bbb2fd9b9e908891076cc8181a297f2355244d3c3a7b5b",
+          "sha256": "3c7c93179c6647bb1027c8a3c624ed2ba30de2a743b3eeefc40639fd1174ce4a",
+          "sha1": "9dd180c0480484ac5492c11dd49b53c179dffd40",
+          "md5": "c9a4dea139048cc5837a5a020bf2f805"
+        }
+      ]
+    }
+  ]
+}
