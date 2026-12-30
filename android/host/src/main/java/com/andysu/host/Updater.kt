@@ -201,6 +201,7 @@ class Updater(private val ctx: Context, private val cfg: Config, private val roo
                 if (mode() == "off" || mode() == "check_only") return
                 val f = plan.getJSONObject(i)
                 if (!fetchOne(h, f)) {
+                    if (mode() == "off" || mode() == "check_only") return
                     if (f.getString("kind") == "delta") Core.ok(Core.sessionSkipDelta(h, f.getString("key")))
                     else throw IOException("could not download ${f.getString("key")}")
                 }
@@ -214,11 +215,14 @@ class Updater(private val ctx: Context, private val cfg: Config, private val roo
         val size = f.getLong("size")
         val urls = f.getJSONArray("urls")
         for (u in 0 until urls.length()) {
-            for (attempt in 0 until 3) {
+            val retries = TransferRetries()
+            while (mode() != "off" && mode() != "check_only") {
+                val offset = dest.length().takeIf { it <= size } ?: 0L
                 try {
-                    val offset = if (dest.exists()) minOf(dest.length(), size) else 0L
-                    if (offset > 0) AndySU.emit("resume", JSONObject().put("key", key).put("offset", offset))
-                    Http.download(urls.getString(u), dest, offset, size)
+                    if (!dest.exists() || dest.length() != size) {
+                        if (offset > 0) AndySU.emit("resume", JSONObject().put("key", key).put("offset", offset))
+                        Http.download(urls.getString(u), dest, offset, size)
+                    }
                     Core.ok(Core.sessionComplete(h, key))
                     return true
                 } catch (e: CoreException) {
@@ -226,12 +230,27 @@ class Updater(private val ctx: Context, private val cfg: Config, private val roo
                     break // wrong bytes from this URL: next URL (or, for a delta, the full blob)
                 } catch (e: IOException) {
                     Log.w(AndySU.TAG, "download of $key interrupted: $e")
-                    AndySU.emit("download_interrupted", JSONObject().put("key", key).put("error", e.toString()))
-                    Thread.sleep(500L shl attempt)
+                    val saved = dest.length()
+                    AndySU.emit("download_interrupted", JSONObject().put("key", key).put("offset", saved)
+                        .put("size", size).put("error", e.toString()))
+                    val delay = retries.next(offset, saved) ?: break
+                    Thread.sleep(delay)
                 }
             }
         }
         return false
+    }
+}
+
+// Count consecutive stalls separately from a slow connection that is still
+// making progress. Also cap the latter so trickle responses cannot loop forever.
+internal class TransferRetries {
+    private var failures = 0
+    private var stalled = 0
+    fun next(before: Long, after: Long): Long? {
+        stalled = if (after > before) 0 else stalled + 1
+        if (++failures >= 24 || stalled >= 3) return null
+        return 500L shl (stalled - 1).coerceAtLeast(0)
     }
 }
 
@@ -262,26 +281,48 @@ internal object Http {
 
     /** Append `url` to `dest` from `offset` (Range); restart if the server ignores the range. */
     fun download(url: String, dest: File, offset: Long, size: Long) {
-        val c = open(url)
+        download(open(url), dest, offset, size)
+    }
+
+    internal fun download(c: HttpURLConnection, dest: File, offset: Long, size: Long) {
+        c.readTimeout = 90_000
+        c.setRequestProperty("Accept-Encoding", "identity")
         if (offset > 0) c.setRequestProperty("Range", "bytes=$offset-")
         try {
             val code = c.responseCode
-            if (code !in 200..299) throw IOException("HTTP $code for $url")
-            val append = offset > 0 && code == 206
-            FileOutputStream(dest, append).use { out ->
-                c.inputStream.use { inp ->
-                    val buf = ByteArray(64 * 1024)
-                    var total = if (append) offset else 0L
-                    while (true) {
-                        val n = inp.read(buf)
-                        if (n < 0) break
-                        out.write(buf, 0, n)
-                        total += n
-                        if (total > size) throw IOException("more bytes than expected")
+            if (code != 200 && code != 206) throw IOException("HTTP $code for ${c.url}")
+            val limit = if (code == 206) {
+                val range = c.getHeaderField("Content-Range").orEmpty()
+                val end = Regex("bytes $offset-([0-9]+)/$size", RegexOption.IGNORE_CASE)
+                    .matchEntire(range)?.groupValues?.get(1)?.toLongOrNull()
+                if (end == null || end !in offset until size || dest.length() != offset)
+                    throw IOException("invalid resume range: $range")
+                end + 1
+            } else size
+            val start = if (code == 206) offset else 0L
+            // A mirror ignoring Range may also cut out. Keep the longer
+            // prefix until a replacement has made more progress.
+            val replacement = if (code == 200 && offset > 0) File(dest.parentFile, dest.name + ".restart") else null
+            c.inputStream.use { inp ->
+                try {
+                    FileOutputStream(replacement ?: dest, start > 0).use { out ->
+                        val buf = ByteArray(64 * 1024)
+                        var total = start
+                        while (true) {
+                            val n = inp.read(buf)
+                            if (n < 0) break
+                            if (n > limit - total) throw IOException("more bytes than expected")
+                            out.write(buf, 0, n)
+                            total += n
+                        }
+                        out.fd.sync()
+                        if (total < size) throw IOException("connection closed at $total of $size bytes")
                     }
-                    out.flush()
-                    out.fd.sync()
-                    if (total < size) throw IOException("connection closed at $total of $size bytes")
+                } finally {
+                    if (replacement != null) {
+                        if (replacement.length() <= offset) replacement.delete()
+                        else if (!replacement.renameTo(dest)) throw IOException("failed to replace partial download")
+                    }
                 }
             }
         } finally {

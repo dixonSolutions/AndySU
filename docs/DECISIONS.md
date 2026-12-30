@@ -412,3 +412,7 @@ request to carry a token. The token is per user and changes, so it can't live in
   HttpURLConnection drops `Authorization` on cross-host redirects.
 - No config key: the manifest host is the only allowed host. Add `auth_hosts` only when a real
   channel needs a second host.
+
+## D38. Resume interrupted blobs while bytes are arriving (2026-12-30)
+
+Allow 90 seconds between reads of a blob. Stop after three consecutive stalls or 24 interruptions per URL. A validated partial response extends the saved prefix. If a mirror starts again at zero, keep the longer prefix in case the replacement also stops early. This path can temporarily need space for both files. Core verification and the full download fallback still apply.
